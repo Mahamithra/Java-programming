@@ -1,0 +1,172 @@
+Service.java
+class Service {
+ private String serviceId;
+ private String name;
+ private String repo;
+ private String currentVersion;
+ private String ownerTeam;
+public Service(String serviceId, String name, String repo, String currentVersion, String 
+ownerTeam) {
+ this.serviceId = serviceId;
+ this.name = package assignment;
+public name;
+ this.repo = repo;
+ this.currentVersion = currentVersion;
+ this.ownerTeam = ownerTeam;
+ }
+ public String getServiceId() { return serviceId; }
+ public String getName() { return name; }
+ public String getRepo() { return repo; }
+ public String getCurrentVersion() { return currentVersion; }
+ public String getOwnerTeam() { return ownerTeam; }
+ public void setCurrentVersion(String version) {
+ this.currentVersion = version;
+ }
+ public void printDetails() {
+ System.out.println("Service: " + name + ", Version: " + currentVersion);
+ }
+}
+Environment.java
+package assignment;
+public class Environment {
+ private String envName; // Dev/QA/Prod
+ private String url;
+ private int capacity;
+ private String status;
+ public Environment(String envName, String url, int capacity, String status) {
+ this.envName = envName;
+ this.url = url;
+ this.capacity = capacity;
+ this.status = status;
+ }
+public String getEnvName() { return envName; }
+ public String getUrl() { return url; }
+ public int getCapacity() { return capacity; }
+ public String getStatus() { return status; }
+ public void setStatus(String status) {
+ this.status = status;
+ }
+ public void printStatus() {
+ System.out.println(envName + " environment is currently: " + status);
+ }
+}
+Deployment.java (Superclass)
+package assignment;
+import java.time.LocalDateTime;
+public class Deployment {
+ protected String deployId;
+ protected Service service;
+ protected Environment environment;
+ protected String version;
+ protected String state;
+ protected LocalDateTime timestamp;
+ public Deployment(String deployId, Service service, Environment environment, String 
+version) {
+ this.deployId = deployId;
+ this.service = service;
+ this.environment = environment;
+ this.version = version;
+ this.state = "PENDING";
+ this.timestamp = LocalDateTime.now();
+ }
+ public void deploy() {
+ this.state = "DEPLOYED";
+ this.timestamp = LocalDateTime.now();
+ service.setCurrentVersion(version);
+ System.out.println("Deployed version " + version + " to " + 
+environment.getEnvName());
+ }
+ public void deploy(String version) {
+ this.version = version;
+ deploy();
+ }
+ public void rollback() {
+ this.state = "ROLLED BACK";
+ this.timestamp = LocalDateTime.now();
+ System.out.println("Rolled back deployment: " + deployId);
+ }
+ public void healthCheck() {
+ System.out.println("Performing basic health check...");
+ }
+ public void releaseNotes() {
+ System.out.println("Release Notes for Deployment " + deployId + ": Features 
+implemented...");
+ }
+}
+BlueGreenDeployment.java
+package assignment;
+public class BlueGreenDeployment extends Deployment {
+ public BlueGreenDeployment(String deployId, Service service, Environment environment, 
+String version) {
+ super(deployId, service, environment, version);
+ }
+ @Override
+ public void healthCheck() {
+ System.out.println("Blue-Green Health Check: Green env is stable. Switching 
+traffic...");
+ }
+}
+CanaryDeployment.java
+package assignment;
+public class BlueGreenDeployment extends Deployment {
+ public BlueGreenDeployment(String deployId, Service service, Environment environment,
+String version) {
+ super(deployId, service, environment, version);
+ }
+ @Override
+ public void healthCheck() {
+ System.out.println("Blue-Green Health Check: Green env is stable. Switching 
+traffic...");
+ }
+}
+DevOpsManager.java
+package assignment;
+import java.util.ArrayList;
+public class DevOpsManager {
+ private ArrayList<Deployment> deployments = new ArrayList<>();
+ public void build(Service service) {
+ System.out.println("Building service: " + service.getName());
+ }
+ public void deploy(Deployment deployment) {
+ deployment.deploy();
+ deployments.add(deployment);
+ }
+ public void rollback(Deployment deployment) {
+ deployment.rollback();
+ }
+ public void healthChecks() {
+ for (Deployment d : deployments) {
+ d.healthCheck();
+ }
+ }
+ public void releases() {
+ for (Deployment d : deployments) {
+ d.releaseNotes();
+ } }
+public void printDeploymentHistory() {
+ for (Deployment d : deployments) {
+ System.out.println("Deployment ID: " + d.deployId + ", State: " + d.state + ", Time: "
++ d.timestamp);
+ }
+ }}
+DevOpsAppMain.java
+package assignment;
+public class DevOpsAppMain {
+ public static void main(String[] args) {
+ Service service1 = new Service("S001", "PaymentService", "github.com/repo/payment", 
+"v1.0", "FinTeam");
+ Environment devEnv = new Environment("Dev", "dev.myapp.com", 10, "ACTIVE");
+ DevOpsManager manager = new DevOpsManager();
+ manager.build(service1);
+ BlueGreenDeployment bgDeploy = new BlueGreenDeployment("D001", service1, 
+devEnv, "v1.1");
+ manager.deploy(bgDeploy);
+ manager.healthChecks();
+ CanaryDeployment canaryDeploy = new CanaryDeployment("D002", service1, devEnv, 
+"v1.2", 10);
+ canaryDeploy.deploy("v1.2", 10);
+ manager.deploy(canaryDeploy);
+ manager.healthChecks();
+ manager.rollback(canaryDeploy);
+ manager.releases();
+ manager.printDeploymentHistory();}}
